@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>自己紹介ページ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0f1724;
+      --card:#0b1220;
+      --accent1:#7c3aed;
+      --accent2:#06b6d4;
+      --glass: rgba(255,255,255,0.04);
+      --text:#e6eef8;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial}
+    body{
+      background: radial-gradient(1200px 600px at 10% 10%, rgba(124,58,237,0.12), transparent),
+                  radial-gradient(900px 400px at 90% 90%, rgba(6,182,212,0.08), transparent),
+                  var(--bg);
+      color:var(--text);
+      display:flex;align-items:center;justify-content:center;padding:24px;
+    }
+
+    .container{
+      width:100%;max-width:980px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:18px;padding:28px;box-shadow:0 10px 30px rgba(2,6,23,0.6);backdrop-filter:blur(6px);
+      display:grid;grid-template-columns:1fr 380px;gap:20px;align-items:start;
+    }
+
+    /* Password card */
+    .password-card{grid-column:1 / -1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:34px;border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,0.02),var(--glass));border:1px solid rgba(255,255,255,0.03)}
+    .logo{font-weight:800;letter-spacing:0.6px;font-size:20px;color:var(--accent1);display:flex;align-items:center;gap:10px}
+    .logo .dot{width:12px;height:12px;background:linear-gradient(135deg,var(--accent1),var(--accent2));border-radius:4px}
+    .pw-input{margin-top:18px;display:flex;gap:10px;width:100%;max-width:520px}
+    input[type=password]{flex:1;padding:14px 16px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:var(--text);font-size:16px}
+    button.primary{padding:12px 16px;border-radius:10px;border:none;background:linear-gradient(90deg,var(--accent1),var(--accent2));color:#042027;font-weight:700;cursor:pointer}
+
+    .hint{margin-top:10px;color:rgba(230,238,248,0.65);font-size:13px}
+
+    /* Intro */
+    .intro{padding:24px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02));border:1px solid rgba(255,255,255,0.03)}
+    .profile{display:flex;gap:18px;align-items:center}
+    .avatar{width:120px;height:120px;border-radius:18px;flex-shrink:0;background:linear-gradient(135deg,var(--accent1),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:800;font-size:28px;color:#021018}
+    h1{margin:0;font-size:28px}
+    p.lead{margin:10px 0 0 0;color:rgba(230,238,248,0.9)}
+    .tags{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+    .tag{background:rgba(255,255,255,0.03);padding:6px 10px;border-radius:999px;font-size:13px}
+
+    .bio{margin-top:18px;line-height:1.6;color:rgba(230,238,248,0.88)}
+
+    /* Admin */
+    .admin{padding:20px;border-radius:12px;background:linear-gradient(180deg, rgba(0,0,0,0.03), rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.03)}
+    .control{display:flex;flex-direction:column;gap:12px}
+    .control label{font-size:13px;color:rgba(230,238,248,0.8)}
+    .control input[type=text], .control textarea, .control select{padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:var(--text)}
+    .btn-row{display:flex;gap:8px}
+    .btn{padding:10px 12px;border-radius:8px;border:none;cursor:pointer}
+    .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--text)}
+    .btn.warn{background:linear-gradient(90deg,#fb923c,#f97316);color:#041014}
+
+    /* side panel */
+    .side{display:flex;flex-direction:column;gap:16px}
+    .card{padding:18px;border-radius:12px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.03)}
+
+    .small{font-size:13px;color:rgba(230,238,248,0.75)}
+
+    /* hidden*/
+    .hidden{display:none}
+
+    /* spinner */
+    .spinner{width:56px;height:56px;border-radius:999px;border:6px solid rgba(255,255,255,0.06);border-top-color:transparent;margin:14px auto;animation:spin 1s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    /* responsiveness */
+    @media (max-width:900px){
+      .container{grid-template-columns:1fr;}
+      .logo{font-size:18px}
+      .avatar{width:96px;height:96px}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 初期パスワード画面 -->
+    <div class="password-card" id="pwCard">
+      <div class="logo"><span class="dot"></span>自己紹介サイト</div>
+      <div class="pw-input">
+        <input id="pwInput" type="password" placeholder="パスワードを入力してください" autocomplete="off" />
+        <button id="pwBtn" class="primary">開く</button>
+      </div>
+      <div class="hint">パスワード: <code>0225</code> または <code>admin</code></div>
+      <div id="loading" class="hidden">
+        <div class="spinner"></div>
+        <div class="small">サーバーにアクセス中…</div>
+      </div>
+    </div>
+
+    <!-- 自己紹介メイン -->
+    <section id="introSection" class="intro hidden">
+      <div class="profile">
+        <div class="avatar" id="avatarText">K</div>
+        <div>
+          <h1 id="nameTitle">新井 健斗</h1>
+          <div class="small" id="subTitle">Web開発 / 趣味: 写真・プログラミング</div>
+          <div class="tags">
+            <div class="tag">HTML</div>
+            <div class="tag">CSS</div>
+            <div class="tag">JavaScript</div>
+            <div class="tag">YouTuber好き</div>
+          </div>
+        </div>
+      </div>
+      <div class="bio" id="bioText">
+        こんにちは！kentoです！普段はプログラミングとかうまいって言われてるけどそんなうまくないです！
+      </div>
+    </section>
+
+    <!-- 管理画面 -->
+    <aside id="adminPanel" class="admin hidden">
+      <h3>管理パネル</h3>
+      <div class="control">
+        <label>表示名</label>
+        <input type="text" id="adminName" placeholder="表示名を編集" />
+
+        <label>自己紹介文</label>
+        <textarea id="adminBio" rows="4" placeholder="自己紹介文を編集"></textarea>
+
+        <label>アバター文字</label>
+        <input type="text" id="adminAvatar" maxlength="2" placeholder="例: K" />
+
+        <label>背景テーマ</label>
+        <select id="adminTheme">
+          <option value="default">デフォルト</option>
+          <option value="ocean">Ocean</option>
+          <option value="violet">Violet</option>
+          <option value="dark">Dark</option>
+        </select>
+
+        <div class="btn-row">
+          <button class="btn" id="saveBtn">保存</button>
+          <button class="btn ghost" id="resetBtn">リセット（localStorageクリア）</button>
+          <button class="btn warn" id="exportBtn">自己紹介をコピー</button>
+        </div>
+
+        <div class="small">アクセスログ</div>
+        <div id="logArea" class="card small" style="max-height:120px;overflow:auto"></div>
+
+      </div>
+    </aside>
+
+    <!-- 右サイド -->
+    <div class="side">
+      <div class="card">
+        <div class="small">現在の状態</div>
+        <div id="stateBox" style="margin-top:8px;font-weight:700">パスワード入力待ち</div>
+      </div>
+
+      <div class="card">
+        <div class="small">短縮操作</div>
+        <div style="margin-top:8px;display:flex;gap:8px"><button class="btn ghost" id="toIntroBtn">自己紹介へ</button><button class="btn ghost" id="toAdminBtn">管理へ</button></div>
+      </div>
+
+      <div class="card">
+        <div class="small">ヒント</div>
+        <div class="small" style="margin-top:8px">- 0225 を入力すると自己紹介画面（5秒の「サーバーにアクセス中」表示）になります。<br>- admin を入力すると管理画面に入れます（ここで自己紹介文やテーマを変更できます）。</div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // 要素取得
+    const pwInput = document.getElementById('pwInput');
+    const pwBtn = document.getElementById('pwBtn');
+    const loading = document.getElementById('loading');
+    const pwCard = document.getElementById('pwCard');
+    const introSection = document.getElementById('introSection');
+    const adminPanel = document.getElementById('adminPanel');
+    const stateBox = document.getElementById('stateBox');
+    const logArea = document.getElementById('logArea');
+
+    // admin controls
+    const adminName = document.getElementById('adminName');
+    const adminBio = document.getElementById('adminBio');
+    const adminAvatar = document.getElementById('adminAvatar');
+    const adminTheme = document.getElementById('adminTheme');
+    const saveBtn = document.getElementById('saveBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const exportBtn = document.getElementById('exportBtn');
+
+    const avatarText = document.getElementById('avatarText');
+    const nameTitle = document.getElementById('nameTitle');
+    const bioText = document.getElementById('bioText');
+
+    // utilities
+    function log(msg){
+      const t = new Date().toLocaleString();
+      const el = document.createElement('div');
+      el.textContent = `[${t}] ${msg}`;
+      logArea.prepend(el);
+      // keep to localStorage
+      const logs = JSON.parse(localStorage.getItem('intro_logs') || '[]');
+      logs.unshift({t:(new Date()).toISOString(),m:msg});
+      localStorage.setItem('intro_logs', JSON.stringify(logs.slice(0,200)));
+    }
+
+    function setState(text){
+      stateBox.textContent = text;
+    }
+
+    // load saved settings
+    function loadSettings(){
+      const s = JSON.parse(localStorage.getItem('intro_settings') || '{}');
+      if(s.name) nameTitle.textContent = s.name;
+      if(s.bio) bioText.textContent = s.bio;
+      if(s.avatar) avatarText.textContent = s.avatar;
+      if(s.theme) applyTheme(s.theme);
+      // populate admin inputs
+      adminName.value = s.name || '';
+      adminBio.value = s.bio || '';
+      adminAvatar.value = s.avatar || '';
+      adminTheme.value = s.theme || 'default';
+      // load logs
+      const logs = JSON.parse(localStorage.getItem('intro_logs') || '[]');
+      logs.slice(0,50).forEach(l=>{
+        const el = document.createElement('div'); el.textContent = `[${new Date(l.t).toLocaleString()}] ${l.m}`; logArea.appendChild(el);
+      });
+    }
+
+    function saveSettings(){
+      const s = {
+        name: adminName.value || nameTitle.textContent,
+        bio: adminBio.value || bioText.textContent,
+        avatar: adminAvatar.value || avatarText.textContent,
+        theme: adminTheme.value || 'default'
+      };
+      localStorage.setItem('intro_settings', JSON.stringify(s));
+      loadSettings();
+      log('設定を保存しました');
+      alert('保存しました');
+    }
+
+    function applyTheme(t){
+      const root = document.documentElement;
+      switch(t){
+        case 'ocean':
+          root.style.setProperty('--bg','#021826');
+          root.style.setProperty('--accent1','#0ea5a4');
+          root.style.setProperty('--accent2','#38bdf8');
+          break;
+        case 'violet':
+          root.style.setProperty('--bg','#0b1220');
+          root.style.setProperty('--accent1','#7c3aed');
+          root.style.setProperty('--accent2','#a78bfa');
+          break;
+        case 'dark':
+          root.style.setProperty('--bg','#05060a');
+          root.style.setProperty('--accent1','#9ca3ff');
+          root.style.setProperty('--accent2','#60a5fa');
+          break;
+        default:
+          root.style.setProperty('--bg','#0f1724');
+          root.style.setProperty('--accent1','#7c3aed');
+          root.style.setProperty('--accent2','#06b6d4');
+      }
+    }
+
+    // handle login
+    function handlePassword(val){
+      const v = (val||'').trim();
+      if(!v) return;
+      if(v === '0225'){
+        // show loading then intro
+        setState('0225 認証 — サーバーへ接続中');
+        loading.classList.remove('hidden');
+        pwBtn.disabled = true; pwInput.disabled = true;
+        log('0225 が入力されました — サーバー接続開始');
+        // simulate server access
+        setTimeout(()=>{
+          loading.classList.add('hidden');
+          pwCard.classList.add('hidden');
+          introSection.classList.remove('hidden');
+          setState('自己紹介画面');
+          pwBtn.disabled = false; pwInput.disabled = false; pwInput.value = '';
+          log('自己紹介画面を表示しました');
+        },5000);
+      } else if(v.toLowerCase() === 'admin'){
+        // open admin panel
+        pwCard.classList.add('hidden');
+        adminPanel.classList.remove('hidden');
+        setState('管理画面');
+        log('admin ログイン');
+      } else {
+        setState('不正なパスワード');
+        log('不正なパスワードが入力されました: '+v);
+        // subtle shake
+        pwCard.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:400});
+      }
+    }
+
+    // events
+    pwBtn.addEventListener('click', ()=>handlePassword(pwInput.value));
+    pwInput.addEventListener('keydown', (e)=>{ if(e.key === 'Enter') handlePassword(pwInput.value); });
+
+    // admin actions
+    saveBtn.addEventListener('click', saveSettings);
+    resetBtn.addEventListener('click', ()=>{
+      if(confirm('localStorage のデータをすべて消去します。よろしいですか？')){
+        localStorage.removeItem('intro_settings');
+        localStorage.removeItem('intro_logs');
+        location.reload();
+      }
+    });
+    exportBtn.addEventListener('click', ()=>{
+      const text = `名前: ${nameTitle.textContent}\n自己紹介: ${bioText.textContent}`;
+      navigator.clipboard.writeText(text).then(()=>alert('クリップボードにコピーしました'));
+    });
+
+    // quick buttons
+    document.getElementById('toIntroBtn').addEventListener('click', ()=>{
+      pwCard.classList.add('hidden'); adminPanel.classList.add('hidden'); introSection.classList.remove('hidden'); setState('自己紹介画面'); log('クイック: 自己紹介へ');
+    });
+    document.getElementById('toAdminBtn').addEventListener('click', ()=>{
+      pwCard.classList.add('hidden'); introSection.classList.add('hidden'); adminPanel.classList.remove('hidden'); setState('管理画面 (クイック)'); log('クイック: 管理画面へ');
+    });
+
+    // load on start
+    loadSettings();
+
+    // reflect admin edits live
+    adminName.addEventListener('input', ()=>{ nameTitle.textContent = adminName.value || '表示名'; });
+    adminBio.addEventListener('input', ()=>{ bioText.textContent = adminBio.value || '自己紹介文'; });
+    adminAvatar.addEventListener('input', ()=>{ avatarText.textContent = adminAvatar.value || 'K'; });
+    adminTheme.addEventListener('change', ()=>{ applyTheme(adminTheme.value); });
+
+    // accessibility: focus
+    pwInput.focus();
+  </script>
+</body>
+</html>
